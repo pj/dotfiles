@@ -1,7 +1,11 @@
 {
-  inputs.nixpkgs.url = github:NixOS/nixpkgs/nixos-unstable;
+  # Pinned to the 26.05 release rather than nixos-unstable: `remote` is a
+  # remote-access box and should not ride unstable, and `nixbox` is not
+  # currently in use, so there is nothing that needs the newer tree.
+  # home-manager must track the matching release branch.
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
   inputs.home-manager = {
-    url = github:nix-community/home-manager;
+    url = "github:nix-community/home-manager/release-26.05";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
