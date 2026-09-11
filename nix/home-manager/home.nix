@@ -24,6 +24,13 @@
   # Note: removing a package here does NOT auto-uninstall it - use
   # `npm uninstall -g --prefix=$HOME/.local <pkg>` manually.
   globalNpmPackages ? [ ],
+  # macos-defaults.nix sets targets.darwin.*, which home-manager only
+  # declares on darwin. It has to be a parameter rather than a
+  # stdenv.isDarwin check: `imports` cannot reference `pkgs` (that needs
+  # _module.args, which needs config, which needs imports) and the option
+  # is undeclared rather than unset on Linux, so mkIf does not help either.
+  # Defaults true so darwin callers need no change.
+  enableMacosDefaults ? true,
 }:
 {
   config,
@@ -185,7 +192,7 @@ let
   );
 in
 {
-  imports = [ ./macos-defaults.nix ];
+  imports = lib.optionals enableMacosDefaults [ ./macos-defaults.nix ];
   programs.direnv.enable = true;
   programs.direnv.nix-direnv.enable = true;
 
@@ -327,17 +334,20 @@ in
         # The answers live in claude-auto-mode.nix instead. Inspect the result
         # with `claude auto-mode config`.
         autoMode = import ./claude-auto-mode.nix { inherit lib; };
-        hooks.Notification = [
-          {
-            matcher = "";
-            hooks = [
-              {
-                type = "command";
-                command = "${notifyHook}/bin/agent-notify-hook";
-              }
-            ];
-          }
-        ];
+        # macOS only: agent-notify-hook wraps alerter, a macOS binary.
+        hooks = lib.optionalAttrs pkgs.stdenv.isDarwin {
+          Notification = [
+            {
+              matcher = "";
+              hooks = [
+                {
+                  type = "command";
+                  command = "${notifyHook}/bin/agent-notify-hook";
+                }
+              ];
+            }
+          ];
+        };
       };
     };
   }
@@ -439,7 +449,6 @@ in
       commandline_thing.packages.${pkgs.stdenv.hostPlatform.system}.default
       git
       tmux
-      ghostty-bin
       inetutils
       pstree
       btop
@@ -450,12 +459,20 @@ in
       jjui
       jj-patch-vim
       spec-kit
-      alerter
-      notifyHook
     ]
     ++ customPackages
     # globalNpmPackages install CLIs with `#!/usr/bin/env node` shebangs, so
     # they need node on PATH at runtime (the installer only has it internally).
     ++ lib.optional hasGlobalNpmPackages nodejs_24
-    ++ lib.optionals stdenv.isDarwin [ ];
+    # alerter ships a macOS binary; notifyHook wraps it.
+    # ghostty-bin is the prebuilt macOS release and refuses to evaluate on
+    # linux; the source build is plain `ghostty` there.
+    ++ lib.optionals stdenv.isDarwin [
+      alerter
+      notifyHook
+      ghostty-bin
+    ]
+    ++ lib.optionals stdenv.isLinux [
+      ghostty
+    ];
 }
