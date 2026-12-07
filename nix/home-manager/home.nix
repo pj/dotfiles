@@ -306,6 +306,10 @@ in
     # Kilo Code plugin (auto-registered from the plugin/ dir) that fires the
     # clickable agent-notify-hook on completion/error/permission.
     ".config/kilo/plugin/kilo-notify.ts".source = kiloNotifyPlugin;
+    # jj (jujutsu) agent skill, vendored from https://github.com/danverbraganza/jujutsu-skill
+    # at commit 85a8376a3a0d5cf16ecb9b0fb0f3f48a48ce62c2. Only the skill file is installed;
+    # the repository's eval harness/Docker setup is intentionally not installed.
+    ".config/kilo/skills/jujutsu/SKILL.md".source = ./../skills/jujutsu/SKILL.md;
     ".config/jj/config.toml".source = pkgs.writeText "jj-config.toml" (
       (builtins.readFile ./../jj_config.toml)
       + ''
