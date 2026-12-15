@@ -56,7 +56,7 @@ let
       specialArgs = { };
       modules = [
         (
-          { pkgs, ... }:
+          { pkgs, lib, ... }:
           {
             # Allow unfree packages (e.g., vault with BSL license)
             nixpkgs.config.allowUnfree = true;
@@ -67,7 +67,12 @@ let
             # $ nix-env -qaP | grep wget
             environment.systemPackages = [
               inputs.memeterminal.packages.${platform}.default
-            ];
+            ]
+            # GUI .app bundles from nix packages end up in /Applications/Nix Apps (nix-darwin links
+            # any package containing *.app). ghostty-bin is the prebuilt macOS Ghostty.
+            ++ lib.optionals (inputs.nixpkgs.lib.hasSuffix "darwin" platform) [ pkgs.ghostty-bin ]
+            # Ovis desktop app, when the consuming flake provides it (like memeterminal); linked into /Applications/Nix Apps
+            ++ (if inputs ? ovis then [ inputs.ovis.packages.${platform}.ovis-desktop ] else [ ]);
 
             # Necessary for using flakes on this system.
             nix.settings.experimental-features = "nix-command flakes";

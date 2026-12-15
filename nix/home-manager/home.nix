@@ -469,13 +469,12 @@ in
     # they need node on PATH at runtime (the installer only has it internally).
     ++ lib.optional hasGlobalNpmPackages nodejs_24
     # alerter ships a macOS binary; notifyHook wraps it.
-    # ghostty-bin is the prebuilt macOS release and refuses to evaluate on
-    # linux; the source build is plain `ghostty` there.
     ++ lib.optionals stdenv.isDarwin [
       alerter
       notifyHook
-      ghostty-bin
     ]
+    # ghostty-bin is the prebuilt macOS release; it is a GUI .app so it lives in
+    # systemPackages (flake-lib.nix), which links it into /Applications/Nix Apps
     ++ lib.optionals stdenv.isLinux [
       ghostty
     ];
