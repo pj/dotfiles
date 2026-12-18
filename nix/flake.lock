@@ -7,16 +7,16 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1791400605,
-        "narHash": "sha256-0ZoS/2MJsKk98N1PuQaCDHXnyWnsT13cnXVcW4jkkK8=",
+        "lastModified": 1797570675,
+        "narHash": "sha256-uebzGmRhunS1hJHX3FUk42qwqsWbPRYfDvFUNik1Gv8=",
         "owner": "pj",
         "repo": "commandline_thing",
-        "rev": "95b44e6ef0fc90f401c886f7c310a252e112a85c",
+        "rev": "b9ba4cc59ae005ed76c7af618e997556dd482293",
         "type": "github"
       },
       "original": {
         "owner": "pj",
-        "ref": "1.0.13",
+        "ref": "1.0.14",
         "repo": "commandline_thing",
         "type": "github"
       }

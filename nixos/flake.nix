@@ -10,7 +10,7 @@
   };
 
   # Reference an external flake
-  inputs.commandline_thing.url = github:pj/commandline_thing?ref=1.0.13;
+  inputs.commandline_thing.url = github:pj/commandline_thing?ref=1.0.14;
   inputs.plasma-manager = {
     url = "github:nix-community/plasma-manager";
     inputs.nixpkgs.follows = "nixpkgs";
