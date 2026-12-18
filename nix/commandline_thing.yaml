@@ -41,16 +41,41 @@ configs:
       - type: cycle
         name: partyblob
         names: [partyblob1, partyblob2, partyblob3, partyblob4, partyblob5, partyblob6, partyblob7, partyblob8, partyblob9, partyblob10, partyblob11, partyblob12, partyblob13, partyblob14, partyblob15, partyblob16, partyblob17, partyblob18, partyblob19, partyblob20, partyblob21, partyblob22, partyblob23, partyblob24, partyblob25, partyblob26, partyblob27, partyblob28, partyblob29, partyblob30, partyblob31, partyblob32, partyblob33, partyblob34, partyblob35, partyblob36, partyblob37]
+    # Memes occupy two terminal cells: emojifont gives each glyph a two-cell
+    # advance (cells_for_codepoint in inject.py) and the MemeTerminal fork's
+    # iTermIsDoubleWidthCharacter() allocates two cells for the U+100000 block.
+    #
+    # zsh does not know that. The block lives in the Plane 16 Private Use Area,
+    # whose East Asian Width is "Ambiguous", so wcwidth() returns 1 and zsh
+    # counts a meme as one column. zsh therefore believes the prompt is one
+    # column narrower than it is actually painted, and every cursor position it
+    # computes from then on is off by one -- which garbles line editing, badly
+    # and constantly, since zsh-autosuggestions redraws on every keystroke.
+    #
+    # %{...%} marks a region zsh assumes has zero width, and %G inside it
+    # declares "assume one character width was output" -- so %2G (equivalently
+    # %G%G) tells zsh the truth: two columns. Verified by measuring the cursor
+    # movements zsh emits to right-align RPROMPT.
+    #
+    # Padding with a literal space does NOT fix this. The bug is a one-column
+    # *disagreement* between zsh and the terminal; both count a space as 1, so
+    # adding one shifts both models equally and the gap survives untouched.
+    #
+    # This has to live in the zsh prompt templates rather than in
+    # commandline_thing's Meme operation, tempting as that single place is: the
+    # same operation feeds the `pane` tmux status above, and tmux would print
+    # %{...%2G%} literally into the pane borders.
     template: >
+      {{- define "meme" -}}{{ "%{" }}{{ . }}{{ "%2G%}" }}{{- end -}}
       {{- $sep := "%F{238}" }}
       {{- if not .in_tmux }}
       {{- if eq .vim "0" }}%F{112}  {{ else }}%F{red}  {{ end }}
       {{- if ne .exit_code "0" }}{{ $sep }}%F{160}  {{ else }}{{ $sep }}%F{112}  {{ end }}
       {{- $vcs := .jj }}{{ if not (and $vcs $vcs.Branch) }}{{ $vcs = .git }}{{ end }}
       {{- if and $vcs $vcs.Branch }}{{ $sep }}{{ if $vcs.Status }}%F{160}{{ else }}%F{12}{{ end }} {{ $vcs.Branch }} {{ end }}
-      {{- (index .meme .partyblob) }}{{- "  "}}
+      {{- template "meme" (index .meme .partyblob) }}{{- "  "}}
       {{- else}}
-      {{- " "}}{{- (index .meme .partyblob) }}{{- " "}}
+      {{- " "}}{{- template "meme" (index .meme .partyblob) }}{{- " "}}
       {{- end }}
       %F{250}
   rprompt:
@@ -63,10 +88,14 @@ configs:
       - type: venv
       - type: exit_code
       - type: meme
+    # Declare the meme's true two-column width to zsh; see the prompt config
+    # above for why. RPROMPT is right-aligned from zsh's width model, so an
+    # unwrapped meme here misplaces the whole right prompt by a column.
     template: >
+      {{- define "meme" -}}{{ "%{" }}{{ . }}{{ "%2G%}" }}{{- end -}}
       {{- $rsep := "%F{238}" }}
       {{- if not .in_tmux }}
-      {{- " "}}{{- .meme.POGGERS }}{{- "  "}}
+      {{- " "}}{{- template "meme" .meme.POGGERS }}{{- "  "}}
       {{- end }}
 
     # {{ $rsep }}%F{green} {{ .working_directory }}
